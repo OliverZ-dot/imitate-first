@@ -1,0 +1,4 @@
+spec,n,unique_eps,groups,prior_train,collection_ep,unique_rows
+off,500,495,163,487,231,499
+far,500,493,141,491,256,499
+held,500,176,111,0,0,500

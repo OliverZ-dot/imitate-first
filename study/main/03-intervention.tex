@@ -1,0 +1,18 @@
+\subsection{What the first plan leaves behind}\label{sec:horizon}
+We start with the released LeWorldModel \citep{lewm} predictor $P_0$ and a goal policy $\pi_0$ trained on the full demonstration corpus with an episode validation split. The policy predicts a Gaussian over 25 commands. Imitation executes its mean. Search uses that mean to initialize the cross-entropy method (CEM) \citep{rubinstein2004cem}. It scores plans by squared distance to the goal in slow feature coordinates \citep{ren}. Each of 30 iterations draws a population of 300, including the current mean, and refits a diagonal Gaussian to the best 30. The final mean is the plan.
+
+\paragraph{Change one decision.}
+On each of 500 starts we run imitation twice, substituting the first plan from search in one run. At step 25 each surviving branch gives its own camera image to the same policy. We keep all early hits. Search earns 124 hits in its first plan against seven for imitation. By step 100 it has gained 42 successes and lost 207 relative to imitation, a paired difference of $-33.0$ percentage points with a 95\% interval of $[-39.0,-27.2]$. Continuing to search reaches 58.8\%. The first decision matters even when later decisions can partly repair it.
+
+\paragraph{Would a perfect score for these two plans suffice?}
+We execute both first plans in simulator copies. Let $C$ be the goal distance in slow feature space, squared and evaluated on the resulting image. The planner predicts a mean cost of 0.366 for its chosen plan. The realized mean is 1.670. Still, search reduces $C$ relative to imitation on 380 starts. Even there, final success falls from 71.3 to 51.6\%. An oracle that picks the lower realized cost would revert to imitation on the other 120 starts and still incur 75 net losses. Even exact ranking by this short horizon cost can work against the continuation.
+
+\begin{figure}[!h]\centering
+\plate{geometry}
+\caption{\textbf{Closer to the goal, farther from the demonstration.} In 263 pairs, search lowers realized cost and both branches still need a second plan. A and B show cumulative percentages at step 25. Dots mark medians. C groups the same pairs by increasing distance from the recorded path after search. Both branches use imitation thereafter.}\label{fig:geometry}
+\end{figure}
+
+\paragraph{Where did the pusher and block go?}
+To allow for different speeds, we compare the joint position $x$ after 25 commands with \emph{every} position $x_j^\star$ on the recorded segment. Define $D(x)=\min_{0\leq j\leq G}\|x-x_j^\star\|_2$. Among the 263 pairs in Figure~\ref{fig:geometry}, search reduces median goal error from 131.4 to 49.2 pixels. Yet $D$ increases on 232 pairs. Its median rises from 5.8 to 28.5 pixels. After search, imitation solves 39 of 66 tasks in the nearest quartile and 5 of 65 in the farthest. These post hoc groups describe the handoff. The reference trajectory is used only for analysis.
+
+To isolate contact geometry, we express the pusher position in the block's own frame. Even in these coordinates, median distance to the nearest recorded configuration rises from 1.9 to 17.0 pixels (Appendix~\ref{app:geometry}). The first search changes how the pusher approaches the block.

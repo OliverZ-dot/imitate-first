@@ -1,0 +1,25 @@
+\subsection{Choosing when to trust the approach}\label{sec:choice}
+A goal from a different trajectory breaks the link between elapsed time and progress. We test this by cycling goal images and their target states across starts within a batch. With thirty iterations and the same $P_9,\pi_9$, continuous search reaches 60.8\% on these reassigned goals. Deferral alone yields 60.6\% and adding projection yields 37.6\%. Imposing the endpoint accounts for nearly all of the drop. We use this observation to decide when to keep the entire schedule.
+
+\paragraph{A choice made from the first observation.}
+We train a logistic regression to recognize an unperturbed start paired with a later frame of its own trajectory. Training labels come from the collection procedure. The 10,495 examples include random warm-ups and goal permutations as negatives. The inputs are 14 summaries of two policies' means, uncertainty and disagreement given the current image and goal. They include the size of each proposed displacement and the difference between the proposals in units of their predicted standard deviation. The classifier sees no simulator state, success label or task identifier (Appendix~\ref{app:learnroute}).
+
+For a probability of at least one half we use the original imitation prior $\pi_0$ and defer projected search. Otherwise we run continuous search with $\pi_9$. Both branches use $P_9$ and three iterations. We chose $\pi_0$ for the first branch after it reached 93.0\% with $P_9$ at thirty iterations on the original starts. This comparison changes the prior as well as the search schedule. Table~\ref{tab:main} isolates the schedule at fixed weights.
+
+\begin{figure}[!h]\centering
+\plate{selector}
+\caption{\textbf{The choice varies with the goal source.} Each row contains 100 new draws. Left, success of the three executed policies. Right, fraction assigned to deferred search. The last row uses a goal 75 steps ahead. Random steps precede the first policy observation.}\label{fig:mixed}
+\end{figure}
+
+\begin{table}[!h]\centering\small
+\caption{Balanced mixture of 500 new queries. Gains and losses compare each run with continuous search on the same starts. All three policies execute in the simulator.}\label{tab:mix}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Policy & Hits & Success (\%) & Gains & Losses & Transitions\\\midrule
+Continuous search & 305 & 61.0 & & & 16,749\\
+Fixed deferral + projection & 295 & 59.0 & 78 & 88 & 11,763\\
+Learned choice & \ours{335} & \ours{67.0} & 53 & 23 & 13,500\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{New draws after method selection.}
+The classifier defers 197 times. It improves over continuous search by 6.0 points while using 19.4\% fewer predicted transitions. It requires both priors at the first decision. Resampling paired batches within settings gives $[3.6,8.4]$ points. With only two batches per setting, a sensitivity interval across ten batch differences is wider, $[0.7,11.3]$. Later random draws depend on which batch members remain active. The new queries use the same corpus. The result describes this equal mixture of five settings.

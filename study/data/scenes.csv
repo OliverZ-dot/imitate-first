@@ -1,0 +1,7 @@
+panel,protocol,eligible,seed,index,row,endpoints,scores
+opening,offline paired intervention,109,1,47,2238255,swap=100 imit=42 ours=40,4.2353 1.2713
+short,short,155,43,2,48271,base=50 ours=23,
+online,online,111,2,9,610989,base=100 ours=49,
+exclude,exclude,65,505,13,880958,base=100 ours=36,
+far,far,114,9,0,15471,base=150 ours=73,
+mixed,mixed,10,603,20,749015,base=103 ours=52,

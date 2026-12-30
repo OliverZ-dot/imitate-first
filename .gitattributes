@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.npz binary
+*.ttf binary
+*.csv -text
+horizon/vendor/** -text
+benchmark/vendor/** -text

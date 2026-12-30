@@ -1,0 +1,13 @@
+\begin{abstract}
+A plan can bring a robot closer to its goal and make the task harder to finish. We show this on PushT by replacing just the first 25 commands of an imitation policy with a plan from a visual world model. Success by command 25 rises from 1.4 to 24.8\%. With the same policy in control thereafter, success by command 100 falls from 74.8 to 41.8\%. Even plans that improve the realized visual cost often leave the demonstrated path. We let imitation guide the approach, then project search candidates onto a displacement constraint learned from images and commands. After nine rounds of online training, this raises success from 72.8 to 89.6\% at three search iterations. We keep the predictor and prior fixed and use 53.1\% fewer predicted transitions. When the goal may come from another trajectory, a learned choice between early and deferred search improves success from 61 to 67\% on 500 new queries.
+\end{abstract}
+
+\section{Introduction}
+Consider the two pushes in Figure~\ref{fig:first}. The top controller gets the block close to its target in a single plan. Its joint position error is down to 31 pixels. When imitation takes over, the block spins away. The lower controller turns the block, leaving 173 pixels of error. From there, the same policy finishes in 17 commands. A planner judging the two approaches by distance would pick the first.
+
+\begin{figure}[!h]\centering
+\plate{opening}
+\caption{\textbf{The first plan changes what imitation can finish.} Top, search once and then imitate. Bottom, imitate throughout. The yellow disk traces the pusher's motion in each segment. Green outlines show the goal. Poses come from one paired simulation, chosen to illustrate a reversal. Curves cover all 500 offline starts. The dotted line marks the handoff.}\label{fig:first}
+\end{figure}
+
+Visual world models can rank thousands of possible pushes from a single image \citep{dinowm,lewm}. A policy learned from the same trajectories can propose a whole sequence in one pass \citep{ren}. A common way to combine them is to initialize search with the policy at every decision. This gives search the last word even when the image it aims for lies well beyond its horizon. When should a planner leave that first proposal intact?

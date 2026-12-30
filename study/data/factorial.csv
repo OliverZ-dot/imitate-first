@@ -1,0 +1,17 @@
+spec,effect,delta,low,high
+off,predictor_pi0,0.22,0.17601547,0.26451645
+off,predictor_pi9,0.21,0.16163365,0.25838696
+off,distill_P0,0.036,-0.004,0.07587733
+off,distill_P9,0.026,-0.00750575,0.06
+off,interaction,-0.01,-0.05747126,0.03937051
+off,total,0.246,0.19419538,0.29724895
+off,predictor_average,0.215,0.17474721,0.25435331
+off,distill_average,0.031,0.00305453,0.0591719
+cross,predictor_pi0,0.112,0.076,0.154
+cross,predictor_pi9,0.18,0.148,0.218
+cross,distill_P0,0.004,-0.052,0.066
+cross,distill_P9,0.072,0.028,0.118
+cross,interaction,0.068,0.002,0.124
+cross,total,0.184,0.132,0.238
+cross,predictor_average,0.146,0.126,0.168
+cross,distill_average,0.038,-0.003,0.082

@@ -1,0 +1,22 @@
+\subsection{Testing a related correction on bimanual robot data}\label{sec:logs}
+Policies that predict action sequences are common in manipulation \citep{act,chi2023diffusionpolicy}. How much should a new observation change an existing plan? We examine 500 successful bimanual teleoperation episodes from RoboDojo \citep{real}. These recordings support a test of command prediction on measured histories. To study how later commands respond to earlier ones, we also fit joint dynamics and run controllers inside these models.
+
+\paragraph{Predicting a human continuation.}
+At the midpoint of a two-second window, a network predicts five remaining commands from measured joints, previous commands, the current image and a goal image. We use DINOv2 features \citep{dino}. The sum of command increments equals the change in the absolute command. We therefore distribute an image-based endpoint correction over the remaining increments. On the original split with two held-out task families, normalized arm error falls from 0.3076 to 0.2972. Substituting a goal from another time raises it to 0.5652 (Appendix~\ref{sec:feedback}).
+
+\paragraph{Acting on simulated feedback.}
+We rotate all ten families through testing in pairs. This gives 16,000 windows, reduced to 500 episode means. The controller receives simulated sensor readings after takeover, with the two image features held fixed. In a neural model of the follower, repeatedly replacing the plan gives tracking error 0.25130. Retaining the initial plan gives 0.20225. We preserve its first two commands, adjust the remaining three and track a reference from a separately fitted linear model. This reduces error to 0.20093. The additional gain over a fixed plan is small. Most of the benefit comes from preserving the plan.
+
+\begin{figure}[!h]\centering
+\plate{robot}
+\caption{\textbf{Tracking in a learned joint model.} Lower is better. Dots show paired differences with 95\% episode intervals. Numbers on the right are normalized tracking errors. The lag and offset are synthetic disturbances. No proposed commands were sent to a robot.}\label{fig:robot}
+\end{figure}
+
+\section{Discussion}
+The cost of search depends on what the next controller can do. A policy that has learned an approach to contact can be worth executing even if a different plan gets closer to the goal. When the goal enters the horizon, a predictable relation between commands and motion gives search a smaller problem. These decisions can come apart. On long TwoRoom routes, a strong prior with continuous search reaches 94.7\%. Deferring and projecting reaches 67.3\%. Many of those runs still need to pass through a doorway. A reliable displacement estimate says little about whether the intervening path is clear.
+
+\paragraph{Limitations.}
+We use fixed cameras, known nominal gaps and one online training run. The original evaluations informed the design. New draws and episode exclusions still share the pretraining corpus. The classifier uses collection labels and its benefit depends on the goal mixture. Robot logs and learned followers leave physical task success untested.
+
+\paragraph{Conclusion.}
+A useful first plan leaves a state from which the next controller can finish. On PushT we can improve that handoff by letting imitation choose the approach. Projecting the later search then makes a small population budget effective. Repeating the first-plan intervention after training shows when the policy and planner can take over from each other.

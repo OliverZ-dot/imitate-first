@@ -1,0 +1,30 @@
+\section{Search budgets before and after online training}\label{sec:online}
+We reproduce all nine rounds of PFI collection, predictor training and policy distillation on PushT \citep{ren}. The run collects 10,500 episodes and 884,162 live commands. Simulator copies execute the chosen plans and eight alternatives for another 8.24 million commands. The encoder stays fixed. We use the last predictor $P_9$ and its distilled prior $\pi_9$. Within a checkpoint we fix both networks, the cost, the initial states and the preliminary reset. Appendix~\ref{app:ledger} details the training budget and simulator checks.
+
+\begin{figure}[!h]\centering
+\plate{learning}
+\caption{\textbf{Online training improves the score.} A and B rescore the same 500 first plans from $P_0$. We report mean absolute cost error and disagreement with the realized ordering against imitation. C reruns continuous search with the available predictor and prior at each checkpoint.}\label{fig:training}
+\end{figure}
+
+Training raises continuous search from 58.8 to 83.4\%. Crossing the checkpoints attributes 21.5 of these 24.6 points to changing the predictor, averaged over the two priors (Appendix~\ref{app:factorial}). With the new weights, searching once followed by imitation reaches 64.6\% against 66.6\% for imitation throughout. The large offline penalty has largely disappeared.
+
+\begin{table}[!h]\centering\small
+\caption{\textbf{PushT with goals 50 commands ahead.} All rows use the same 500 starts. Success is a percentage. Work counts predicted five-command transitions per start, including zero for skipped solves. The budget is the number of CEM iterations per solve.}\label{tab:main}
+\begin{tabular}{@{}llrrrr@{}}\toprule
+&&\multicolumn{2}{c}{3 iterations}&\multicolumn{2}{c}{30 iterations}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Weights & Search schedule & Success & Work & Success & Work\\\midrule
+$P_0,\pi_0$ & Continuous &53.0&14,076&58.8&122,670\\
+& Deferred &76.6&7,614&83.2&67,590\\
+& Deferred + projection &\ours{88.8}&5,832&\ours{88.6}&59,310\\\midrule
+$P_9,\pi_9$ & Continuous &72.8&12,294&83.4&91,800\\
+& Deferred &83.8&7,146&\ours{90.4}&57,870\\
+& Deferred + projection &\ours{89.6}&5,760&90.0&56,610\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Timing and projection make distinct contributions.}
+At three iterations, deferral gains 11.0 points after online training. Projection adds 5.8 $[3.2,8.6]$. Together they recover 111 failures and lose 27 successes. At thirty iterations, deferral alone reaches 90.4\% and the extra effect of projection is $-0.4$ points $[-2.9,2.2]$. The three-iteration method exceeds continuous search at thirty by 6.2 points $[1.8,10.5]$ while using 93.7\% fewer predicted transitions. Counts exclude encoding, readout and solver time.
+
+\paragraph{Excluding episodes used to train the prior.}
+The original sampler draws 487 of 500 starts from episodes used to fit $\pi_0$. We froze the method and drew 500 more starts from 176 episodes excluded from prior optimization and online collection. With $P_9,\pi_9$ at thirty iterations the combined method raises success from 85.4 to 90.8\% $[+1.1,+9.8]$ with 35.4\% fewer transitions. We form 95\% intervals by resampling paired reset groups. This check permits overlap with world model pretraining.

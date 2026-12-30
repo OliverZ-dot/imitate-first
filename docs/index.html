@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Imitate First, Search Later for Visual Goal Reaching</title>
+  <meta name="description" content="Explore paired PushT trajectories and measure how the timing of visual planning changes success and model use.">
+  <meta name="theme-color" content="#f8f8f3">
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="assets/study.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="#home"><img src="assets/mark.svg" width="38" height="38" alt="">Imitate First</a>
+  <nav>
+    <a href="#results" data-zh="实验结果">Results</a>
+    <a href="#method" data-zh="方法">Method</a>
+    <a href="#transfer" data-zh="跨任务">Transfer</a>
+    <button id="lang" lang="zh-Hans">中文</button>
+  </nav>
+</header>
+<main id="home" class="wrap">
+  <section class="hero">
+    <div class="intro">
+      <div class="kicker"><i></i><span data-zh="视觉目标控制">Visual goal reaching</span></div>
+      <h1>Imitate First,<br><em>Search Later.</em></h1>
+      <p data-zh="先模仿示范，再搜索通往目标的路径。在 PushT 上，每次搜索只迭代 3 次，成功率从 72.8% 提升到 89.6%。">Let imitation guide the approach, then search for the final push. At three iterations per solve, PushT success rises from 72.8% to 89.6%.</p>
+      <div class="links">
+        <a class="primary" href="paper.pdf"><svg viewBox="0 0 20 20"><path d="M4 2h8l4 4v12H4z M12 2v5h4 M7 10h6 M7 13h4"/></svg><span data-zh="阅读论文">Read paper</span></a>
+        <a class="plain" href="https://github.com/OliverZ-dot/imitate-first"><span data-zh="查看代码">View code</span> <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div class="player">
+      <div class="flex playerHead">
+        <strong><span class="led"></span>PushT <span data-zh="轨迹回放">replay</span></strong>
+        <select id="scene" aria-label="PushT example">
+          <option value="online" data-zh="在线第九轮">Round nine</option>
+          <option value="short" data-zh="短距离目标">Short gap</option>
+          <option value="exclude" data-zh="额外留出回合">Held episodes</option>
+          <option value="far" data-zh="远距离目标">Longer gap</option>
+          <option value="mixed" data-zh="随机扰动起点">Perturbed start</option>
+        </select>
+      </div>
+      <div class="boards">
+        <figure class="base"><figcaption id="base-label"></figcaption><svg id="base" viewBox="0 0 512 512" role="img" aria-labelledby="base-label"></svg><div id="base-status" class="status"></div></figure>
+        <figure class="ours"><figcaption id="ours-label"></figcaption><svg id="ours" viewBox="0 0 512 512" role="img" aria-labelledby="ours-label"></svg><div id="ours-status" class="status"></div></figure>
+      </div>
+      <div class="playbar">
+        <button id="play" aria-label="Replay"><svg viewBox="0 0 20 20"></svg></button>
+        <input aria-label="Command number" type="range" min="0" max="100" value="100" id="timeline">
+        <output id="step" for="timeline"></output>
+      </div>
+      <div class="flex meta">
+        <span><b class="ring"></b><span data-zh="目标">Goal</span><b class="puck"></b><span data-zh="推杆">Pusher</span></span>
+        <span id="source"></span>
+      </div>
+      <details><summary data-zh="回放来源与选择方式">How this pair was selected</summary><p id="sceneNote"></p></details>
+    </div>
+  </section>
+  <section id="results">
+    <div class="flex">
+      <div class="kicker"><i></i><span data-zh="PushT · 500 个配对起点">PushT · 500 matched starts</span></div>
+      <div class="settings">
+        <div id="round" class="seg"><button value="0" data-zh="离线">Offline</button><button value="9" aria-pressed="true" data-zh="第九轮">Round 9</button></div>
+        <div id="budget" class="seg"><button value="3" aria-pressed="true" data-zh="3 次迭代">3 iterations</button><button value="30" data-zh="30 次迭代">30 iterations</button></div>
+      </div>
+    </div>
+    <h2 data-zh="成功率和计算量如何变化？">What changes when search waits?</h2>
+    <div class="measure" aria-live="polite">
+      <div><div class="numbers"><b id="rate"></b><span id="gain"></span></div><p data-zh="推迟搜索并加入投影后的成功率">Success with deferred, projected search</p></div>
+      <div><div class="numbers"><b id="saved"></b><span id="work"></span></div><p data-zh="相比连续搜索减少的模型预测步数">Fewer model transitions than continuous search</p></div>
+    </div>
+    <div class="table" role="table" aria-label="Success and model work">
+      <div class="line" role="row"><span role="columnheader" data-zh="搜索方式">Schedule</span><span role="columnheader" data-zh="成功率 ↑">Success ↑</span><span role="columnheader" data-zh="预测步数 ↓">Transitions ↓</span></div>
+      <div id="rows" role="rowgroup"></div>
+    </div>
+    <p class="detail" id="pairNote"></p>
+    <p class="detail" data-zh="目标在 50 条指令之后，执行上限为 100 条。每组比较固定模型和先验。每次预测跨 5 条指令，按起点取均值。该计数不代表实际耗时。">The goal is 50 commands ahead. Each trial allows 100 commands. We fix both networks within each comparison. Counts average predicted five-command transitions per start and exclude solver and encoding time.</p>
+  </section>
+  <section id="method" class="split">
+    <div>
+      <div class="kicker"><i></i><span data-zh="机制 · 离线 PushT">Mechanism · Offline PushT</span></div>
+      <h2 data-zh="更早接近目标，为什么反而更难完成？">A better start can cost the finish.</h2>
+      <p data-zh="只替换前 25 条指令，随后两组都交给同一模仿策略。先搜索的机器人更快接近目标，却可能偏离示范路径。">Replace just the first 25 commands, then give both controllers the same imitation policy. Searching first earns more early hits but can leave the pusher off the demonstrated path.</p>
+      <p data-zh="我们保留模仿策略的第一段动作。当目标进入规划窗口时，再从图像估计位移，把残差平分给前 24 条指令，最后一条归零。">We keep the first imitation plan for a 50-command gap. Once the goal is in range, we estimate displacement from images, spread the remaining error across 24 commands and set the last one to zero.</p>
+    </div>
+    <div class="chart">
+      <div class="flex"><strong data-zh="累计成功率">Cumulative success</strong><span class="meta" data-zh="500 个起点">500 starts</span></div>
+      <svg id="curve" viewBox="0 0 440 200" role="img" aria-label="Success over 100 commands"></svg>
+      <div class="flex chartFooter"><label for="cursor" data-zh="指令">Command</label><input id="cursor" type="range" min="0" max="100" value="100"><output id="time" for="cursor"></output></div>
+      <div class="flex legend"><span class="base"><span data-zh="先搜索">Search first</span> <b id="early"></b></span><span class="ours"><span data-zh="始终模仿">Imitate throughout</span> <b id="direct"></b></span></div>
+    </div>
+  </section>
+  <section id="transfer">
+    <div class="kicker"><i></i><span data-zh="跨任务 · Cube 仿真">Transfer · Cube simulation</span></div>
+    <div class="flex cubeTitle">
+      <h2 data-zh="把方块送入目标范围">Getting the cube within reach.</h2>
+      <div class="seg" id="cube"><button value="0" aria-pressed="true" data-zh="抬起">Lift</button><button value="1" data-zh="放下">Place</button></div>
+    </div>
+    <p id="cubeNote"></p>
+    <div id="poses"></div>
+    <p class="detail" data-zh="图中为两个经挑选的成功改善案例，画面由保存的仿真状态渲染。成功要求方块距离目标不超过 4 厘米。">Two selected recoveries rendered from saved simulator states. A hit requires the cube to finish within 4 cm of its goal.</p>
+  </section>
+  <section class="scope">
+    <h3 data-zh="适用范围">Scope</h3>
+    <p data-zh="额外 500 个混合目标中，控制器自动选择是否推迟搜索，成功率从 61% 升到 67%。这一对比同时更换了先验。投影适合位移控制，在力矩控制的 Reacher 上会降低成功率。在线训练共完成一条九轮训练链。真机材料来自既有日志，尚无在线实机测试。">On 500 fresh mixed queries, choosing when to defer raised success from 61% to 67%. This comparison also changes the prior. Projection helped displacement control and hurt torque control on Reacher. Results use one nine-round training run. Robot evidence comes from recorded demonstrations, with no live hardware trial.</p>
+  </section>
+</main>
+<footer class="wrap flex"><span>Imitate First, Search Later</span><a href="paper.pdf" data-zh="论文 ↗">Paper ↗</a><a href="https://github.com/OliverZ-dot/imitate-first">GitHub ↗</a><a href="#home" data-zh="回到顶部 ↑">Back to top ↑</a></footer>
+</body>
+</html>

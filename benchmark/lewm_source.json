@@ -1,0 +1,38 @@
+{
+  "lewm/eval.py": {
+    "sha": "6734d5f9cc028ba8da733a9cf2eba26b3f8bcfd9",
+    "url": "https://github.com/lucas-maes/le-wm/blob/main/eval.py"
+  },
+  "lewm/jepa.py": {
+    "sha": "486fe93a60f7e7af1fce34e80cc3abdf557559f6",
+    "url": "https://github.com/lucas-maes/le-wm/blob/main/jepa.py"
+  },
+  "lewm/module.py": {
+    "sha": "16c490797006c18f16d4f0c27528474694b7e669",
+    "url": "https://github.com/lucas-maes/le-wm/blob/main/module.py"
+  },
+  "lewm/config/eval/pusht.yaml": {
+    "sha": "e92db71db70663c74fbee8d96a5c12acc4d73888",
+    "url": "https://github.com/lucas-maes/le-wm/blob/main/config/eval/pusht.yaml"
+  },
+  "lewm/config/eval/solver/cem.yaml": {
+    "sha": "8d24fdab34e0dcf45777d418663f8077a433fb98",
+    "url": "https://github.com/lucas-maes/le-wm/blob/main/config/eval/solver/cem.yaml"
+  },
+  "lewm/config/eval/tworoom.yaml": {
+    "sha": "ba71ee3f83ff0aa80494ecdcd21e9de9d233750c",
+    "url": "https://github.com/lucas-maes/le-wm/blob/main/config/eval/tworoom.yaml"
+  },
+  "lewm/config/eval/cube.yaml": {
+    "sha": "51b2a46b2a1f2a90bb007d85ff558ae8f8a3bea1",
+    "url": "https://github.com/lucas-maes/le-wm/blob/main/config/eval/cube.yaml"
+  },
+  "lewm/config/eval/reacher.yaml": {
+    "sha": "c494b6185f8ea37c4adf54f32e90edc136f7cf70",
+    "url": "https://github.com/lucas-maes/le-wm/blob/main/config/eval/reacher.yaml"
+  },
+  "lewm/LICENSE": {
+    "sha": "9a0803f84d34cc1a436408b7fab6c02fd87937b4",
+    "url": "https://github.com/lucas-maes/le-wm/blob/main/LICENSE"
+  }
+}

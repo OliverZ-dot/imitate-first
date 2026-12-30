@@ -1,0 +1,18 @@
+\section{Transfer to other action interfaces}\label{sec:domains}
+\paragraph{Does the block itself move more accurately?}
+We remove the pusher from the success test on saved PushT trajectories. On 344 starts outside block tolerance, projection raises block success at three iterations from 75.0 to 86.6\% $[+6.8,+16.4]$. At thirty iterations the change is $-2.9$ points $[-6.5,0.6]$. At that budget the number of trials that solve only the block falls from 53 to 22 of 500 (Appendix~\ref{app:block}).
+
+\begin{figure}[!h]\centering
+\includegraphics[width=.88\linewidth]{figures/cube.pdf}
+\caption{\textbf{Lifting and lowering a cube.} Two recoveries rendered from saved simulator poses. Each right-hand panel gives the last command and distance from the cube to its goal. Success requires at most 4\,cm. A hit ends the episode.}\label{fig:cube}
+\end{figure}
+
+\paragraph{A task scored only on the object.}
+In Cube \citep{park2024ogbench} we adjust three translation axes and leave the other two controls to search. At thirty iterations projected CEM solves 137 of 150 trials. It recovers 33 failures and loses no successes. Combining projection with retrieval solves 147.
+
+\begin{figure}[!h]\centering
+\plate{transfer}
+\caption{\textbf{Where a sum of commands helps.} Each comparison adds projection to plain CEM at thirty iterations. Bars give paired 95\% intervals. PushT uses 500 starts per gap, the other tasks 150. Each environment retains its own success test.}\label{fig:transfer}
+\end{figure}
+
+Projection helps TwoRoom navigation. On Reacher the actions are torques and the constraint hurts. Our readout explains essentially none of the variation in the least predictable command sum on Reacher, compared with 93.5\% on Cube (Appendix~\ref{app:tasks}).

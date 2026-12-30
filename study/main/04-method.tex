@@ -1,0 +1,25 @@
+\section{Deferred search with a learned displacement constraint}\label{sec:defer}
+\paragraph{Let imitation choose the approach.}
+In the usual receding horizon loop \citep{mpc}, let $t$ count executed commands. We use the prior mean if $t+L<G$. Otherwise we start CEM from that mean and apply the correction below to every candidate. With a gap of 50 commands this preserves one plan. A gap of 75 preserves two. At $G=25$ the method starts searching immediately. The rule uses the specified gap as a clock. Section~\ref{sec:choice} studies goals for which this clock can be misleading.
+
+\paragraph{Learn displacement in command units.}
+Write $z_i=E(o_i)$ for a frozen visual embedding and $u_i\in\mathbb R^2$ for a pusher command. Suppose the response to a command is spread across two steps, with increment $(1-\ell)u_i+\ell u_{i-1}$. Summing over a window cancels the interior lag terms. We fit a two-output network $f$ and a scalar $\ell$ to minimize a robust loss on the residual
+\begin{equation}\label{eq:mainfit}
+ f(z_j)-f(z_i)-\sum_{k=i}^{j-1}u_k-\ell(u_{i-1}-u_{j-1}).
+\end{equation}
+The fixed coefficient of the sum sets the units. We use two hidden layers of 256 units and the componentwise loss $\sqrt{0.005+r^2}$ for a residual $r$. The fit uses logged RGB and commands. Reset group metadata select a readout fitted on other groups. The difference $d=f(z_g)-f(z_t)$ estimates the displacement needed to move the pusher to its goal.
+
+\paragraph{Constrain the endpoint, leave the path free.}
+The public planner starts each solve from one frame. We set the preceding command to zero and ask the last command to be zero to limit residual motion. Both lag terms then vanish. With $m=L-1$, apply
+\begin{equation}\label{eq:flat}
+ u_k'=u_k+\frac{d-\sum_{i=1}^{m}u_i}{m}\quad(1\leq k\leq m),\qquad u'_L=0.
+\end{equation}
+This is the unique smallest change in squared Euclidean norm with the required sum and final stop. Any other feasible correction adds a zero-sum sequence orthogonal to the common shift. The two axes retain 46 scalar degrees of freedom. The world model ranks the corrected paths and the corrected elites determine the next Gaussian.
+
+\begin{figure}[!h]\centering
+\plate{projection}
+\caption{\textbf{When and how to search.} Top, the schedule for $G=50$. Below, cumulative commands in a Gaussian example. A diagonal refit restores variation around the required sum (star). We project before each scoring pass.}\label{fig:scheme}
+\end{figure}
+
+\paragraph{A diagonal refit loses the constraint.}
+For one axis let $C$ denote the covariance of the first $m$ commands of feasible elites. The sum has zero variance, $\mathbf 1^\top C\mathbf 1=0$. Sampling the same marginals independently restores sum variance $\mathrm{tr}(C)$. For isotropic draws before elite selection this restores $23/24$ of the original variance at $L=25$ (Appendix~\ref{app:cov}). The projection is exact in command space before clipping. Appendix~\ref{sec:method} gives the general correction for nonzero action history.

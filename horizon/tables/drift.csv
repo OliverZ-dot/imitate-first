@@ -1,0 +1,3 @@
+round,spec,anchor_act_delta,anchor_replay_first,anchor_state_drift,selected_act_delta,selected_replay_first,selected_state_drift,anchor_replay_final,start_gap
+0,off,0.0,0,0.03757073,0.0,0,0.13205646,0,0.65500528
+9,off,0.0,0,0.0397346,0.0,0,0.07765312,1,0.65500528

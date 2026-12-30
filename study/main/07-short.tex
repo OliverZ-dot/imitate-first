@@ -1,0 +1,34 @@
+\subsection{Isolating the constraint on the released PushT task}\label{sec:official}
+The shorter LeWorldModel evaluation uses $G=25$ and $B=50$ \citep{lewm,swm}. Search starts immediately, so this task isolates the projection. We keep the released predictor, sampling procedure and joint success test. We run the default seed 42 and nine further batches of 50. For each query we exclude its reset group from training the added components and retrieving demonstrations. The public predictor can have seen those groups. Here the matched prior uses the same group split as retrieval, with less data than $\pi_0$.
+
+\begin{table}[!h]\centering\small
+\caption{\textbf{Success on the released task (\%).} Each projection comparison holds the proposal source and score fixed. Retrieval replaces 75 random draws in the first population. SFA denotes the slow feature cost. Brackets give paired 95\% intervals for the three-iteration gain in points.}\label{tab:official}
+\begin{tabular}{@{}lrrcrr@{}}\toprule
+&\multicolumn{2}{c}{500 starts}&&\multicolumn{2}{c}{Default 50}\\
+\cmidrule(lr){2-3}\cmidrule(l){5-6}
+Iterations & 3 & 30 & Gain at 3 & 3 & 30\\\midrule
+iCEM \citep{icem} &46.0&83.8&&52.0&88.0\\
+MPPI \citep{pathintegral} &63.2&60.4&&72.0&64.0\\
+SFA alone &44.2&84.0&&52.0&94.0\\\midrule
+CEM &54.8&84.8&&58.0&90.0\\
+\quad + projection &\ours{81.8}&89.0&$+27.0\ [22.2,31.8]$&86.0&90.0\\
+Retrieval &62.2&88.0&&68.0&94.0\\
+\quad + projection &\ours{86.4}&90.8&$+24.2\ [19.3,29.1]$&94.0&88.0\\
+Prior + SFA &68.6&85.0&&70.0&94.0\\
+\quad + projection &\ours{87.2}&88.8&$+18.6\ [14.6,22.7]$&92.0&92.0\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!h]\centering
+\plate{short}
+\caption{\textbf{Two contact paths at three iterations.} In this recovery, unconstrained CEM rotates the block past the goal. Projected CEM reaches the joint target on command 23. The line traces the pusher from its initial position. The goal outline stays fixed.}\label{fig:short}
+\end{figure}
+
+\paragraph{A tenfold change in prediction budget.}
+At three iterations projection recovers 155 failures and loses 20 successes against CEM. Gains appear in all ten batches. With retrieval the projected solver averages 5,661 predicted transitions and solves 86.4\%, compared with 56,700 and 84.8\% for thirty iterations of CEM. The paired difference of 1.6 points $[-1.8,5.0]$ is consistent with similar success at one tenth of the prediction count.
+
+\paragraph{Which part matters?}
+With the preliminary reset fixed, three iterations reach 53.8\% with a final stop alone, 80.6\% with the sum alone and 81.6\% with both. Applying both only in the initial population reaches 73.6\%. Repeating the correction adds 8.0 points $[3.9,12.1]$, as suggested by Figure~\ref{fig:scheme}. Correcting a zero plan and skipping search solves only 34.2\% on the released task. A displacement still leaves the problem of choosing how to make contact.
+
+\paragraph{Holding the target.}
+On 1,480 separate episodes we require a hit at a deadline and five further successful steps under zero commands. Projection raises held success from 85.23 to 93.26\% $[+6.46,+9.70]$ over distance search. Most of the gain comes from reaching the goal in time (Appendix~\ref{sec:push}).
